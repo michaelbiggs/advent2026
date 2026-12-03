@@ -1,8 +1,7 @@
 import Foundation
 
-// Default to inputs/day1.txt in the package, found relative to this source file.
 let defaultInput = URL(fileURLWithPath: #filePath)
-    .deletingLastPathComponent()          // Sources/day1
+    .deletingLastPathComponent()
     .appendingPathComponent("../../inputs/day2.txt")
     .standardized.path
 let path = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : defaultInput
@@ -39,15 +38,61 @@ func letterToIndex(_ char: Character) -> Int {
     }
 }
 
-let moves: [[Int]] = buildMoveTable()
-var program = contents
-var currentLetter: Character = Character("r")
-
-func sortByDistance(_ program: inout String) {
-    
+func destinationsByDistance(_ char: Character) -> String {
+    switch char {
+    case "r": return "rvbgyo"
+    case "o": return "orvbgy"
+    case "y": return "yorvbg"
+    case "g": return "gyorvb"
+    case "b": return "bgyorv"
+    case "v": return "vbgyor"
+    default: return ""
+    }
 }
 
-sortByDistance(&program)
+func removeFarthest(char: Character, destinations: inout String) -> Character? {
+    let possibles = destinationsByDistance(char)
+    var returnCharacter: Character?
+    for possible in possibles {
+        if let destIndex = destinations.firstIndex(of: possible) {
+            returnCharacter = destinations.remove(at: destIndex)
+            break
+        }
+    }
+    return returnCharacter
+}
+
+func sortByDistance(
+    program: String,
+    moves: [[Int]],
+    start: Character
+) -> String {
+    var returnProgram: String = ""
+    var possibleDestinations = program.trimmingCharacters(in: .whitespacesAndNewlines)
+    var currentCharacter = start
+    
+    while possibleDestinations.count > 0 {
+        let newDestination = removeFarthest(
+            char: currentCharacter,
+            destinations: &possibleDestinations
+        )
+        returnProgram.append(newDestination!)
+        currentCharacter = newDestination!
+    }
+    
+    return returnProgram
+}
+
+let moves: [[Int]] = buildMoveTable()
+var currentLetter: Character = Character("r")
+
+let part1 = false
+
+let program = part1 ? contents : sortByDistance(
+    program: contents,
+    moves: moves,
+    start: currentLetter
+)
 
 var moveCount = 0
 program.forEach { nextLetter in
