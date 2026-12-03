@@ -11,6 +11,8 @@ let package = Package(
         .executableTarget(
             name: "day1"
         ),
-
+        .executableTarget(
+            name: "day2"
+        ),
     ]
 )
