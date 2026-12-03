@@ -1,8 +1,15 @@
 import Foundation
 
+// Default to inputs/day1.txt in the package, found relative to this source file.
+let defaultInput = URL(fileURLWithPath: #filePath)
+    .deletingLastPathComponent()          // Sources/day1
+    .appendingPathComponent("../../inputs/day1.txt")
+    .standardized.path
+let path = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : defaultInput
+
 let contents: String
 do {
-    contents = try String(contentsOfFile: CommandLine.arguments[1], encoding: .utf8)
+    contents = try String(contentsOfFile: path, encoding: .utf8)
 } catch {
     print("Error reading file")
     exit(1)
