@@ -86,13 +86,15 @@ func sortByDistance(
 let moves: [[Int]] = buildMoveTable()
 var currentLetter: Character = Character("r")
 
-let part1 = false
+//let part1 = false
+//
+//let program = part1 ? contents : sortByDistance(
+//program: contents,
+//moves: moves,
+//start: currentLetter
+//)
 
-let program = part1 ? contents : sortByDistance(
-    program: contents,
-    moves: moves,
-    start: currentLetter
-)
+let program = contents
 
 var moveCount = 0
 program.forEach { nextLetter in
