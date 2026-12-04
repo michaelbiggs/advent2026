@@ -17,6 +17,8 @@ do {
 
 var squareCount = 0
 let lines = contents.split(separator: "\n")
+
+/*
 for i in 0..<lines.count {
     let chars = Array(lines[i])
     let indices = chars.indices.filter { chars[$0] == "#" }
@@ -33,4 +35,60 @@ for i in 0..<lines.count {
         }
     }
 }
-print(squareCount)
+*/
+
+struct Point: Hashable { let x: Int; let y: Int }
+var trees: [Point] = []
+var squares: Set<Set<Point>> = Set()
+
+for i in 0..<lines.count {
+    let chars = Array(lines[i])
+    let indices = chars.indices.filter { chars[$0] == "#" }
+    for index in indices {
+        trees.append(Point(x: i, y: index))
+    }
+}
+
+let potentialCorners: Set<Point> = Set(trees)
+for treePair in trees.combinations(ofCount: 2) {
+    let firstPoint = treePair.first!
+    let secondPoint = treePair.last!
+    
+    let step = (secondPoint.x - firstPoint.x, secondPoint.y - firstPoint.y)
+    let stepRotateLeft = (-step.1, step.0)
+    let stepRotateUp = (step.1, -step.0)
+    
+    let rotateLeftFirstPoint = Point(
+        x: firstPoint.x + stepRotateLeft.0,
+        y: firstPoint.y + stepRotateLeft.1
+    )
+    
+    let rotateLeftSecondPoint = Point(
+        x: secondPoint.x + stepRotateLeft.0,
+        y: secondPoint.y + stepRotateLeft.1
+    )
+    
+    if potentialCorners.contains(rotateLeftFirstPoint) &&
+        potentialCorners.contains(rotateLeftSecondPoint) {
+        let newSquare = Set([firstPoint, secondPoint, rotateLeftFirstPoint, rotateLeftSecondPoint])
+        squares.insert(newSquare)
+    }
+    
+    let rotateUpFirstPoint = Point(
+        x: firstPoint.x + stepRotateUp.0,
+        y: firstPoint.y + stepRotateUp.1
+    )
+    
+    let rotateUpSecondPoint = Point(
+        x: secondPoint.x + stepRotateUp.0,
+        y: secondPoint.y + stepRotateUp.1
+    )
+
+    if potentialCorners.contains(rotateUpFirstPoint) &&
+        potentialCorners.contains(rotateUpSecondPoint) {
+        let newSquare = Set([firstPoint, secondPoint, rotateUpFirstPoint, rotateUpSecondPoint])
+        squares.insert(newSquare)
+    }
+}
+
+print(squares.count)
